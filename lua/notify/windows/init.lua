@@ -136,6 +136,7 @@ function WindowAnimator:_start_timer(win)
       buf_time,
       vim.schedule_wrap(function()
         timer:stop()
+        timer:close()  -- add this
         self.timers[win] = nil
         local notif_buf = self.notif_bufs[win]
         if notif_buf and notif_buf:should_stay() then
