@@ -29,9 +29,9 @@ end
 
 function NotificationService:_run()
   self._running = true
-  local succees, updated =
+  local success, updated =
     pcall(self._animator.render, self._animator, self._pending, 1 / self._fps)
-  if not succees then
+  if not success then
     print("Error running notification service: " .. updated)
     self._running = false
     return
@@ -40,9 +40,12 @@ function NotificationService:_run()
     self._running = false
     return
   end
-  vim.defer_fn(function()
+
+  local timer = vim.loop.new_timer()
+  timer:start(1000 / self._fps, 0, vim.schedule_wrap(function()
+    timer:close()
     self:_run()
-  end, 1000 / self._fps)
+  end))
 end
 
 ---@param notif notify.Notification;q
@@ -98,8 +101,12 @@ function NotificationService:dismiss(opts)
   end
   if opts.pending then
     local cleared = 0
-    while self._pending:pop() do
+    local notif_buf = self._pending:pop()
+    while notif_buf do
+      -- Never opened, so no window close will delete its buffer
+      pcall(vim.api.nvim_buf_delete, notif_buf:buffer(), { force = true })
       cleared = cleared + 1
+      notif_buf = self._pending:pop()
     end
     if not opts.silent then
       vim.notify("Cleared " .. cleared .. " pending notifications")

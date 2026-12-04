@@ -23,7 +23,7 @@ Credit to [sunjon](https://github.com/sunjon) for [the design](https://neovim.di
 
 Make sure to use a font which supported glyphs (icons), font can be found [here](https://github.com/ryanoasis/nerd-fonts).
 
-24-bit colour is required, which can be enabled by adding this to your init.lua
+24-bit color is required, which can be enabled by adding this to your init.lua
 ```lua
 vim.opt.termguicolors = true
 ```
@@ -244,7 +244,7 @@ Mostly same as `compact`, but lines are wrapped based on `max_width`, some paddi
 
 ![image](https://github.com/rcarriga/nvim-notify/assets/73286100/72237d45-6e3b-4c2a-8010-513a26871682)
 
-5. "wrapped-default"
+6. "wrapped-default"
 
 Similar to `default`, but lines are wrapped based on `max_width`, some padding is added.
 
