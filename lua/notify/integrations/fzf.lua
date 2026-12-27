@@ -89,7 +89,7 @@ end
 ---@param opts? table<string, any>
 function M.open(opts)
   local messages = M.find()
-  opts = vim.tbl_deep_extend("force", opts or {}, {
+  opts = vim.tbl_deep_extend("force", {
     prompt = false,
     winopts = {
       title = " Filter Notifications ",
@@ -140,7 +140,7 @@ function M.open(opts)
         vim.fn.setwinvar(win, "&wrap", 0)
       end,
     },
-  })
+  }, opts or {})
   local lines = vim.tbl_map(function(entry)
     return entry.display
   end, vim.tbl_values(messages))
