@@ -244,3 +244,46 @@ describe("long titles", function()
     end)
   end)
 end)
+
+describe("wrapped-compact plugin prefix", function()
+  local render_mod = require("notify.render")
+
+  local function draw_wrapped_compact(message, title_input)
+    local buf = vim.api.nvim_create_buf(false, true)
+    local notif = {
+      title = { title_input or "", "12:00" },
+      title_input = title_input,
+      icon = "I",
+      level = "INFO",
+      message = { message },
+    }
+    local before = vim.deepcopy(notif)
+    render_mod["wrapped-compact"](buf, notif, HIGHLIGHTS, {
+      max_width = function()
+        return 40
+      end,
+      minimum_width = function()
+        return 3
+      end,
+    })
+    local lines = vim.api.nvim_buf_get_lines(buf, 0, -1, false)
+    vim.api.nvim_buf_delete(buf, { force = true })
+    return lines, before, notif
+  end
+
+  it("turns a [plugin-name] prefix into the title when there is no manual title", function()
+    local lines, before, notif = draw_wrapped_compact("[my-plugin] hello world")
+    assert.are.same(before, notif)
+    assert.is_truthy(lines[1]:find("my-plugin", 1, true))
+    assert.is_falsy(lines[1]:find("%[my-plugin%]"))
+    local body = table.concat(lines, "\n")
+    assert.is_truthy(body:find("hello world", 1, true))
+    assert.is_falsy(body:find("%[my-plugin%]"))
+  end)
+
+  it("keeps the prefix in the body when a manual title is given", function()
+    local lines = draw_wrapped_compact("[my-plugin] hello world", "Manual")
+    assert.is_truthy(lines[1]:find("Manual", 1, true))
+    assert.is_truthy(table.concat(lines, "\n"):find("[my-plugin] hello world", 1, true))
+  end)
+end)

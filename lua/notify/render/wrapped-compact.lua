@@ -17,6 +17,36 @@ return function(bufnr, notif, highlights, config)
     and #title > 0
     and not vim.tbl_contains(default_titles, title)
 
+  -- If the message has a `[plugin-name]` prefix but no title, use that prefix as the title.
+  local message_lines = notif.message
+  local render_notif = notif
+  local pseudo_title = notif.message[1] and notif.message[1]:match("^%[.-%] ?")
+  if pseudo_title and not has_valid_manual_title then
+    title = vim.trim(pseudo_title):sub(2, -2)
+    has_valid_manual_title = true
+    message_lines = vim.deepcopy(notif.message)
+    message_lines[1] = message_lines[1]:sub(#pseudo_title + 1)
+    local inline = vim.tbl_get(notif, "highlights", "inline")
+    if inline then
+      local cut = #pseudo_title
+      local shifted = {}
+      for _, hl in ipairs(inline) do
+        local start_col, end_col = hl[3], hl[4]
+        if hl[2] == 0 then
+          start_col = math.max(0, start_col - cut)
+          end_col = math.max(0, end_col - cut)
+        end
+        if start_col < end_col then
+          table.insert(shifted, { hl[1], hl[2], start_col, end_col })
+        end
+      end
+      render_notif = vim.tbl_extend("force", {}, notif)
+      render_notif.message = message_lines
+      render_notif.highlights =
+        vim.tbl_extend("force", {}, notif.highlights, { inline = shifted })
+    end
+  end
+
   local prefix
   if has_valid_manual_title then
     -- The title row is " <icon> <title>".
@@ -26,7 +56,7 @@ return function(bufnr, notif, highlights, config)
     prefix = base.apply_duplicates(string.format(" %s", icon), notif, "%s x%d")
   end
 
-  local message, segments = base.custom_wrap(notif.message, max_width, {
+  local message, segments = base.custom_wrap(message_lines, max_width, {
     pad_left = " ",
     pad_right = " ",
     first_line_reserve = has_valid_manual_title and 0 or vim.fn.strdisplaywidth(prefix) + 1,
@@ -59,6 +89,6 @@ return function(bufnr, notif, highlights, config)
     end_col = has_valid_manual_title and #prefix or body_col,
     priority = 50,
   })
-  base.highlight_body(bufnr, highlights, notif, body_line, body_col, #message)
-  base.highlight_inline_wrapped(bufnr, highlights, notif, body_line, segments)
+  base.highlight_body(bufnr, highlights, render_notif, body_line, body_col, #message)
+  base.highlight_inline_wrapped(bufnr, highlights, render_notif, body_line, segments)
 end
