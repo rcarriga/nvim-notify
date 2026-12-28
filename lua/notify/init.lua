@@ -36,7 +36,7 @@ end
 --- Options for an individual notification
 ---@field title string
 ---@field icon string
----@field timeout number|boolean Time to show notification in milliseconds, set to false to disable timeout.
+---@field timeout number|boolean|function Time to show notification in milliseconds, set to false to disable timeout. May be a function receiving the notification.
 ---@field on_open function Callback for when window opens, receives window as argument.
 ---@field on_close function Callback for when window closes, receives window as argument.
 ---@field keep function Function to keep the notification window open after timeout, should return boolean.

@@ -2,7 +2,7 @@
 ---@field id integer
 ---@field level string
 ---@field message string[]
----@field timeout number | nil
+---@field timeout number | boolean | (fun(notification: notify.Notification): number|boolean) | nil
 ---@field title string[]
 ---@field title_input string|string[]|nil raw user title before normalization
 ---@field icon string

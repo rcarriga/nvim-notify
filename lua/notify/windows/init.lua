@@ -192,7 +192,7 @@ end
 function WindowAnimator:_timeout_ms(notif_buf)
   local timeout = notif_buf:timeout()
   if timeout == nil or timeout == true then
-    timeout = self.config.default_timeout()
+    timeout = self.config.timeout(notif_buf._notif)
   end
   return type(timeout) == "number" and timeout
 end

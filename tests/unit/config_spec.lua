@@ -11,6 +11,7 @@ describe("config", function()
         "time_formats",
         "icons",
         "stages",
+        "timeout",
         "default_timeout",
         "on_open",
         "on_close",
@@ -49,9 +50,19 @@ describe("config", function()
         top_down = false,
       })
       assert.equals(3000, cfg.default_timeout())
+      assert.equals(3000, cfg.timeout())
       assert.equals(30, cfg.minimum_width())
       assert.equals(60, cfg.fps())
       assert.is.False(cfg.top_down())
+    end)
+
+    it("evaluates timeout when configured as a function", function()
+      local cfg = Config.setup({
+        timeout = function(notification)
+          return notification.id * 100
+        end,
+      })
+      assert.equals(300, cfg.timeout({ id = 3 }))
     end)
   end)
 

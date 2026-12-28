@@ -72,7 +72,7 @@ local default_config = {
 
 ---@class notify.Config
 ---@field level string|integer|nil Minimum log level to display. See vim.log.levels.
----@field timeout number? Default timeout for notification
+---@field timeout number|fun(notification: notify.Notification): number|boolean? Default timeout for notification, or a function returning it from the notification
 ---@field max_width number|function|nil Max number of columns for messages
 ---@field max_height number|function|nil Max number of lines for a message
 ---@field stages string|function[]|nil Animation stages
@@ -176,9 +176,14 @@ function Config.setup(custom_config)
     return user_config.stages
   end
 
-  function config.default_timeout()
+  ---@param notification notify.Notification
+  function config.timeout(notification)
+    if type(user_config.timeout) == "function" then
+      return user_config.timeout(notification)
+    end
     return user_config.timeout
   end
+  config.default_timeout = config.timeout
 
   function config.on_open()
     return user_config.on_open

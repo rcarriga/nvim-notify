@@ -158,6 +158,9 @@ function NotificationBuf:render()
 end
 
 function NotificationBuf:timeout()
+  if type(self._notif.timeout) == "function" then
+    return self._notif.timeout(self._notif)
+  end
   return self._notif.timeout
 end
 
