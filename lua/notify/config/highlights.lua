@@ -27,6 +27,8 @@ function M.setup()
     hi default link NotifyLogTime Comment
     hi default link NotifyLogTitle Special
 
+    hi default NotifySearch guifg=none
+
     hi default link NotifyERRORCode Error
     hi default link NotifyERRORMain Title
     hi default link NotifyERRORFile Directory

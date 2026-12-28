@@ -117,6 +117,7 @@ function WindowAnimator:push_pending(queue)
             .. notif_buf.highlights.body
             .. ",FloatBorder:"
             .. notif_buf.highlights.border
+            .. ",Search:NotifySearch"
         )
         notif_buf.highlights:attach(win)
         self.win_stages[win] = 2

@@ -174,6 +174,7 @@ function NotificationService:replace(id, notif)
         .. existing.highlights.body
         .. ",FloatBorder:"
         .. existing.highlights.border
+        .. ",Search:NotifySearch"
     )
 
     vim.api.nvim_set_option_value("cursorcolumn", false, { win = win })

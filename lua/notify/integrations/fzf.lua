@@ -136,6 +136,7 @@ function M.open(opts)
             .. opened_buffer.highlights.body
             .. ",FloatBorder:"
             .. opened_buffer.highlights.border
+            .. ",Search:NotifySearch"
         )
         vim.fn.setwinvar(win, "&wrap", 0)
       end,

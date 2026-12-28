@@ -90,6 +90,7 @@ function M.open_win(notif_buf, enter, opts)
       .. notif_buf.highlights.body
       .. ",FloatBorder:"
       .. notif_buf.highlights.border
+      .. ",Search:NotifySearch"
   )
   vim.fn.setwinvar(win, "&wrap", 0)
   return win
