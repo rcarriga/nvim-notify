@@ -32,6 +32,7 @@ local default_config = {
   captures = parsers.default_captures,
   formatter = parsers.default_formatter,
   background_colour = "NotifyBackground",
+  transparent_warn = true,
   on_open = nil,
   on_close = nil,
   on_replace = nil,
@@ -76,6 +77,7 @@ local default_config = {
 ---@field max_height number|function|nil Max number of lines for a message
 ---@field stages string|function[]|nil Animation stages
 ---@field background_colour string? For stages that change opacity this is treated as the highlight behind the window. Set this to either a highlight group, an RGB hex value e.g. "#000000" or a function returning an RGB code for dynamic values
+---@field transparent_warn boolean? Whether to warn about transparency, set to false if you use a transparent background and do not want a warning
 ---@field icons table? Icons for each level (upper case names)
 ---@field time_formats table? Time formats for different kind of notifications
 ---@field on_open function? Function called when a new window is opened, use for changing win settings/config
@@ -93,7 +95,7 @@ local default_config = {
 
 local opacity_warned = false
 
-local function validate_highlight(colour_or_group, needs_opacity)
+local function validate_highlight(colour_or_group, needs_opacity, transparent_warn)
   if type(colour_or_group) == "function" then
     return colour_or_group
   end
@@ -107,7 +109,7 @@ local function validate_highlight(colour_or_group, needs_opacity)
     local has_bg = group and group.bg
 
     if not has_bg then
-      if needs_opacity and not opacity_warned then
+      if needs_opacity and not opacity_warned and transparent_warn then
         opacity_warned = true
         vim.schedule(function()
           vim.notify("Highlight group '" .. colour_or_group .. [[' has no background highlight
@@ -245,7 +247,8 @@ function Config.setup(custom_config)
   local needs_opacity =
     vim.tbl_contains({ BUILTIN_STAGES.FADE_IN_SLIDE_OUT, BUILTIN_STAGES.FADE }, stages)
 
-  user_config.background_colour = validate_highlight(user_config.background_colour, needs_opacity)
+  user_config.background_colour =
+    validate_highlight(user_config.background_colour, needs_opacity, user_config.transparent_warn)
 
   return config
 end
