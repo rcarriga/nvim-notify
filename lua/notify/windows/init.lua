@@ -106,6 +106,7 @@ function WindowAnimator:push_pending(queue)
         notif_buf.highlights:set_opacity(opacity)
       end
       win_opts.noautocmd = true
+      win_opts.focusable = false
 
       if notif_buf:is_valid() then
         local win = util.open_win(notif_buf, false, win_opts)
