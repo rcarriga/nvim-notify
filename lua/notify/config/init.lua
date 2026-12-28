@@ -105,7 +105,7 @@ local function validate_highlight(colour_or_group, needs_opacity, transparent_wa
     end
   end
   return function()
-    local group = vim.api.nvim_get_hl(0, { name = colour_or_group, create = false, link = false })
+    local group = vim.api.nvim_get_hl(0, { name = colour_or_group, link = false })
     local has_bg = group and group.bg
 
     if not has_bg then
