@@ -104,8 +104,13 @@ local telescope_notifications = function(opts)
         title = "Message",
         define_preview = function(self, entry, status)
           local notification = entry.value
-          local max_width = vim.api.nvim_win_get_config(status.preview_win).width
-          vim.api.nvim_set_option_value("wrap", true, { win = status.preview_win })
+          local preview_win = (
+            status.layout
+            and status.layout.preview
+            and status.layout.preview.winid
+          ) or status.preview_win
+          local max_width = vim.api.nvim_win_get_config(preview_win).width
+          vim.api.nvim_set_option_value("wrap", true, { win = preview_win })
           notify.open(notification, { buffer = self.state.bufnr, max_width = max_width })
         end,
       }),
