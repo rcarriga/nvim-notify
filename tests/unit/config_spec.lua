@@ -7,7 +7,7 @@ describe("config", function()
       local expected_fns = {
         "level",
         "fps",
-        "background_colour",
+        "background_color",
         "time_formats",
         "icons",
         "stages",
@@ -63,6 +63,50 @@ describe("config", function()
         end,
       })
       assert.equals(300, cfg.timeout({ id = 3 }))
+    end)
+
+    it("accepts deprecated background_colour with a warning", function()
+      local notified
+      local original_notify = vim.notify
+      vim.notify = function(msg, level, opts)
+        notified = { msg = msg, level = level, opts = opts }
+      end
+      local ok, err = pcall(function()
+        local cfg = Config.setup({ background_colour = "#123456" })
+        assert.equals(0x123456, cfg.background_color())
+        assert.equals(0x123456, cfg.background_colour())
+      end)
+      vim.wait(100, function()
+        return notified ~= nil
+      end)
+      vim.notify = original_notify
+      if not ok then
+        error(err)
+      end
+      assert.is_truthy(notified)
+      assert.is_truthy(notified.msg:find("background_colour", 1, true))
+      assert.is_truthy(notified.msg:find("background_color", 1, true))
+      assert.equals(vim.log.levels.WARN, notified.level)
+    end)
+
+    it("prefers background_color when both names are given but still warns", function()
+      local notified
+      local original_notify = vim.notify
+      vim.notify = function(msg)
+        notified = msg
+      end
+      local ok, err = pcall(function()
+        local cfg = Config.setup({ background_colour = "#111111", background_color = "#222222" })
+        assert.equals(0x222222, cfg.background_color())
+      end)
+      vim.wait(100, function()
+        return notified ~= nil
+      end)
+      vim.notify = original_notify
+      if not ok then
+        error(err)
+      end
+      assert.is_truthy(notified)
     end)
   end)
 

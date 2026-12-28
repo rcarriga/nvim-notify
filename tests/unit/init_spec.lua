@@ -12,7 +12,7 @@ describe("checking public interface", function()
 
   before_each(function()
     notify.setup({
-      background_colour = "#000000",
+      background_color = "#000000",
       render = "default",
       stages = "fade_in_slide_out",
       timeout = 5000,
@@ -37,7 +37,7 @@ describe("checking public interface", function()
       a.it("validates max width and prefix length", function()
         local terminal_width = vim.o.columns
         notify.setup({
-          background_colour = "#000000",
+          background_color = "#000000",
           max_width = function()
             return math.min(terminal_width, 50)
           end,
@@ -58,7 +58,7 @@ describe("checking public interface", function()
       a.it("uses custom render in config", function()
         local called = false
         notify.setup({
-          background_colour = "#000000",
+          background_color = "#000000",
           render = function()
             called = true
           end,
@@ -108,7 +108,7 @@ describe("checking public interface", function()
       end)
 
       a.it("resizes the window for a longer replacement", function()
-        notify.setup({ background_colour = "#000000", stages = "static" })
+        notify.setup({ background_color = "#000000", stages = "static" })
         local orig = notify.async("hi", "info", { title = "t", timeout = false })
         local win = orig.events.open()
         local before = vim.api.nvim_win_get_width(win)
@@ -123,7 +123,7 @@ describe("checking public interface", function()
   end)
 
   it("passes the notification record to on_open and on_close", function()
-    notify.setup({ background_colour = "#000000", stages = "static" })
+    notify.setup({ background_color = "#000000", stages = "static" })
     local opened, closed
     local orig = notify.notify("hello", "warn", {
       title = "title",
@@ -148,7 +148,7 @@ describe("checking public interface", function()
 
   a.it("uses the configured minimum width", function()
     notify.setup({
-      background_colour = "#000000",
+      background_color = "#000000",
       minimum_width = 20,
     })
     local win = notify.async("test").events.open()
@@ -157,7 +157,7 @@ describe("checking public interface", function()
 
   a.it("uses the configured max width", function()
     notify.setup({
-      background_colour = "#000000",
+      background_color = "#000000",
       max_width = function()
         return 3
       end,
@@ -168,7 +168,7 @@ describe("checking public interface", function()
 
   a.it("uses the configured max height", function()
     local instance = notify.instance({
-      background_colour = "#000000",
+      background_color = "#000000",
       max_height = function()
         return 3
       end,
@@ -179,7 +179,7 @@ describe("checking public interface", function()
 
   a.it("renders title as longest line", function()
     local instance = notify.instance({
-      background_colour = "#000000",
+      background_color = "#000000",
       minimum_width = 10,
     }, false)
     local win = instance.async("test", nil, { title = { string.rep("a", 16), "" } }).events.open()
@@ -224,7 +224,7 @@ describe("checking public interface", function()
 
   describe("duplicate merging", function()
     it("populates duplicates field when same notification sent twice", function()
-      notify.setup({ background_colour = "#000000", merge_duplicates = true })
+      notify.setup({ background_color = "#000000", merge_duplicates = true })
       notify.notify("duplicate msg", "info", { title = "test" })
       notify.notify("duplicate msg", "info", { title = "test" })
       local history = notify.history()
@@ -240,7 +240,7 @@ describe("checking public interface", function()
 
   a.it("refreshes timeout on replace", function()
     -- Don't want to spend time animating
-    notify.setup({ background_colour = "#000000", stages = "static" })
+    notify.setup({ background_color = "#000000", stages = "static" })
 
     local notif = notify.async("test", "error", { timeout = 500 })
     local win = notif.events.open()
@@ -253,7 +253,7 @@ describe("checking public interface", function()
 
   describe("highlight cleanup", function()
     a.it("clears dynamic highlight groups after notification closes", function()
-      notify.setup({ background_colour = "#000000", stages = "static" })
+      notify.setup({ background_color = "#000000", stages = "static" })
 
       local notif = notify.async("test", "error", { timeout = 200 })
       local win = notif.events.open()
@@ -299,7 +299,7 @@ describe("checking public interface", function()
   end)
 
   a.it("reports active notifications", function()
-    notify.setup({ background_colour = "#000000", stages = "static" })
+    notify.setup({ background_color = "#000000", stages = "static" })
     local first = notify.async("one", "info", { timeout = false })
     first.events.open()
     local second = notify.async("two", "info", { timeout = false })
@@ -327,7 +327,7 @@ describe("checking public interface", function()
     describe("notification width", function()
       a.it("handles multibyte characters correctly", function()
         local instance = notify.instance({
-          background_colour = "#000000",
+          background_color = "#000000",
           minimum_width = 1,
           render = "minimal",
         }, false)
@@ -337,7 +337,7 @@ describe("checking public interface", function()
 
       a.it("handles combining character sequences correctly", function()
         local instance = notify.instance({
-          background_colour = "#000000",
+          background_color = "#000000",
           minimum_width = 1,
           render = "minimal",
         }, false)
@@ -354,7 +354,7 @@ describe("checking public interface", function()
 
       a.it("respects East Asian Width Class", function()
         local instance = notify.instance({
-          background_colour = "#000000",
+          background_color = "#000000",
           minimum_width = 1,
           render = "minimal",
         }, false)

@@ -70,7 +70,7 @@ Reviewed: 2026-11-05
       not rewritten, and each tick flushes once and only if something changed. Measured over three notifications: 476 line
       updates per window down to 191, 37,543 terminal cells down to 27,340, and 870-1,160 ms of CPU down to 140-160 ms.
       Fade colours match the old code frame for frame. `winblend` was rejected: it saves about the same CPU but shows
-      the text underneath and ignores `background_colour`.
+      the text underneath and ignores `background_color`.
 - [x] **Slide-ins take longer when others are open.** (p3) [perf] (done 2026-11-05 21:23) Other notifications were not the cause. Measured in the real
       config: 1.36 s each when idle, but 1.63 to 2.77 s during startup, when plugin loading blocks the main loop for up to
       880 ms. The spring advanced a fixed `1 / fps` per frame, so each stall added its full length. It now uses the time

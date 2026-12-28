@@ -7,7 +7,7 @@ local animator_class = getmetatable(require("notify.windows")({}, {}))
 
 local function fake_config()
   return {
-    background_colour = function()
+    background_color = function()
       return 0
     end,
   }
@@ -139,7 +139,7 @@ describe("render loop", function()
 
   local function setup(extra)
     notify.setup(vim.tbl_extend("force", {
-      background_colour = "#000000",
+      background_color = "#000000",
       stages = hold_stages(),
       timeout = NEVER_MS,
       fps = 30,
@@ -204,7 +204,7 @@ describe("render loop", function()
 
   a.it("flushes a window that opens with nothing to animate", function()
     notify.setup({
-      background_colour = "#000000",
+      background_color = "#000000",
       timeout = NEVER_MS,
       stages = {
         function(state)
@@ -243,7 +243,7 @@ describe("render loop", function()
   a.it("stays at full speed while a window is still moving", function()
     setup()
     notify.setup({
-      background_colour = "#000000",
+      background_color = "#000000",
       timeout = NEVER_MS,
       fps = 30,
       stages = hold_stages(function()
@@ -341,7 +341,7 @@ describe("render loop", function()
   a.it("picks up stage goals that change while settled", function()
     local target = 0
     notify.setup({
-      background_colour = "#000000",
+      background_color = "#000000",
       timeout = NEVER_MS,
       fps = 30,
       stages = hold_stages(function()
@@ -376,7 +376,7 @@ describe("notification timeouts", function()
 
   local function setup(extra)
     notify.setup(vim.tbl_extend("force", {
-      background_colour = "#000000",
+      background_color = "#000000",
       stages = "static",
       fps = 30,
     }, extra or {}))
@@ -575,7 +575,7 @@ describe("stages returning nil", function()
     stages[2] = function()
       return nil
     end
-    notify.setup({ background_colour = "#000000", stages = stages, timeout = 1000000 })
+    notify.setup({ background_color = "#000000", stages = stages, timeout = 1000000 })
     local closed = false
     local win
     notify.notify("gone", "info", {
@@ -608,7 +608,7 @@ describe("stages returning nil", function()
     stages[4] = function()
       return {}
     end
-    notify.setup({ background_colour = "#000000", stages = stages, timeout = 1000000 })
+    notify.setup({ background_color = "#000000", stages = stages, timeout = 1000000 })
     local closed = false
     notify.notify("gone", "info", {
       animate = false,
@@ -634,7 +634,7 @@ describe("fade length", function()
 
   local function setup(stages)
     vim.api.nvim_set_hl(0, "NotifyINFOBody", { fg = "#ffffff" })
-    notify.setup({ background_colour = "#000000", stages = stages, timeout = 1000000 })
+    notify.setup({ background_color = "#000000", stages = stages, timeout = 1000000 })
   end
 
   --- Milliseconds from sending a notification until it reaches its timed stage.
@@ -698,7 +698,7 @@ describe("fade length", function()
   a.it("lands on exactly full opacity", function()
     local highlights_class =
       getmetatable(require("notify.service.buffer.highlights")({ level = "INFO" }, 0, {
-        background_colour = function()
+        background_color = function()
           return 0
         end,
       }))
@@ -781,7 +781,7 @@ describe("notify.async callbacks", function()
   local notify = require("notify")
 
   before_each(function()
-    notify.setup({ background_colour = "#000000", stages = "static", timeout = 100 })
+    notify.setup({ background_color = "#000000", stages = "static", timeout = 100 })
   end)
 
   after_each(function()

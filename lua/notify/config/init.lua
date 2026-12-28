@@ -31,7 +31,7 @@ local default_config = {
   render_ruleset = nil,
   captures = parsers.default_captures,
   formatter = parsers.default_formatter,
-  background_colour = "NotifyBackground",
+  background_color = "NotifyBackground",
   transparent_warn = true,
   on_open = nil,
   on_close = nil,
@@ -76,7 +76,7 @@ local default_config = {
 ---@field max_width number|function|nil Max number of columns for messages
 ---@field max_height number|function|nil Max number of lines for a message
 ---@field stages string|function[]|nil Animation stages
----@field background_colour string? For stages that change opacity this is treated as the highlight behind the window. Set this to either a highlight group, an RGB hex value e.g. "#000000" or a function returning an RGB code for dynamic values
+---@field background_color string? For stages that change opacity this is treated as the highlight behind the window. Set this to either a highlight group, an RGB hex value e.g. "#000000" or a function returning an RGB code for dynamic values
 ---@field transparent_warn boolean? Whether to warn about transparency, set to false if you use a transparent background and do not want a warning
 ---@field icons table? Icons for each level (upper case names)
 ---@field time_formats table? Time formats for different kind of notifications
@@ -95,29 +95,29 @@ local default_config = {
 
 local opacity_warned = false
 
-local function validate_highlight(colour_or_group, needs_opacity, transparent_warn)
-  if type(colour_or_group) == "function" then
-    return colour_or_group
+local function validate_highlight(color_or_group, needs_opacity, transparent_warn)
+  if type(color_or_group) == "function" then
+    return color_or_group
   end
-  if colour_or_group:sub(1, 1) == "#" then
+  if color_or_group:sub(1, 1) == "#" then
     return function()
-      return colour_or_group
+      return color_or_group
     end
   end
   return function()
-    local group = vim.api.nvim_get_hl(0, { name = colour_or_group, link = false })
+    local group = vim.api.nvim_get_hl(0, { name = color_or_group, link = false })
     local has_bg = group and group.bg
 
     if not has_bg then
       if needs_opacity and not opacity_warned and transparent_warn then
         opacity_warned = true
         vim.schedule(function()
-          vim.notify("Highlight group '" .. colour_or_group .. [[' has no background highlight
-Please provide an RGB hex value or highlight group with a background value for 'background_colour' option.
-This is the colour that will be used for 100% transparency.
+          vim.notify("Highlight group '" .. color_or_group .. [[' has no background highlight
+Please provide an RGB hex value or highlight group with a background value for 'background_color' option.
+This is the color that will be used for 100% transparency.
 ```lua
 require("notify").setup({
-  background_colour = "#000000",
+  background_color = "#000000",
 })
 ```
 Defaulting to #000000]], "warn", {
@@ -139,8 +139,31 @@ function Config._format_default()
   return parsers.config_formatter(default_config)
 end
 
+--- Translate the deprecated `background_colour` option to `background_color` and warn.
+---@param cfg table
+---@return table
+function Config.normalize(cfg)
+  if cfg.background_colour == nil then
+    return cfg
+  end
+  local normalized = vim.tbl_extend("force", {}, cfg)
+  if normalized.background_color == nil then
+    normalized.background_color = normalized.background_colour
+  end
+  normalized.background_colour = nil
+  vim.schedule(function()
+    vim.notify(
+      "Option 'background_colour' is deprecated, use 'background_color' instead",
+      vim.log.levels.WARN,
+      { title = "nvim-notify" }
+    )
+  end)
+  return normalized
+end
+
 function Config.setup(custom_config)
-  local user_config = vim.tbl_deep_extend("keep", custom_config or {}, default_config)
+  custom_config = Config.normalize(custom_config or {})
+  local user_config = vim.tbl_deep_extend("keep", custom_config, default_config)
   local logger = require("notify.util.log").setup(user_config.debuglog)
   local config = {}
 
@@ -160,9 +183,11 @@ function Config.setup(custom_config)
     return user_config.fps
   end
 
-  function config.background_colour()
-    return tonumber(user_config.background_colour():gsub("#", "0x"), 16)
+  function config.background_color()
+    return tonumber(user_config.background_color():gsub("#", "0x"), 16)
   end
+  -- Backwards-compatible accessor name for the internal config object.
+  config.background_colour = config.background_color
 
   function config.time_formats()
     return user_config.time_formats
@@ -252,8 +277,8 @@ function Config.setup(custom_config)
   local needs_opacity =
     vim.tbl_contains({ BUILTIN_STAGES.FADE_IN_SLIDE_OUT, BUILTIN_STAGES.FADE }, stages)
 
-  user_config.background_colour =
-    validate_highlight(user_config.background_colour, needs_opacity, user_config.transparent_warn)
+  user_config.background_color =
+    validate_highlight(user_config.background_color, needs_opacity, user_config.transparent_warn)
 
   return config
 end

@@ -40,7 +40,7 @@ return function(user_config, inherit, global_config)
   ---@type notify.Notification[]
   local notifications = {}
 
-  user_config = user_config or {}
+  user_config = config.normalize(user_config or {})
   if inherit ~= false and global_config then
     user_config = vim.tbl_deep_extend("force", global_config, user_config)
   end

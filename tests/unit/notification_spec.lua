@@ -6,7 +6,7 @@ describe("notification", function()
 
   before_each(function()
     test_config = config.setup({
-      background_colour = "#000000",
+      background_color = "#000000",
     })
   end)
 

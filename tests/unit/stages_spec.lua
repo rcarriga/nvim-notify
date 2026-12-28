@@ -138,7 +138,7 @@ describe("treesitter highlights", function()
 
   local function config()
     return {
-      background_colour = function()
+      background_color = function()
         return 0
       end,
     }

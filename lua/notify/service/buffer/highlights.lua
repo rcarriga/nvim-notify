@@ -86,7 +86,7 @@ function NotifyBufHighlights:new(notif, buffer, config)
     icon = icon,
     content = content,
     buffer = buffer,
-    background_colour = config.background_colour(),
+    background_color = config.background_color(),
     _config = config,
     _applied = {},
   }
@@ -178,7 +178,7 @@ function NotifyBufHighlights:set_opacity(alpha)
     return false
   end
   self.namespace = self.namespace or acquire_namespace()
-  local background = self._config.background_colour()
+  local background = self._config.background_color()
   local updated = false
   for group, fields in pairs(self.groups) do
     local fg = fields.fg and util.blend(fields.fg, background, alpha / 100)

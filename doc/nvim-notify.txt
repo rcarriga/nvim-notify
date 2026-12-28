@@ -93,7 +93,7 @@ notify.setup({user_config})                                   *notify.setup()*
 
     Default values:
       {
-        background_colour = "Normal",
+        background_color = "Normal",
         fps = 30,
         icons = {
           DEBUG = "",
@@ -238,7 +238,7 @@ notify.Config                                                  *notify.Config*
         {max_height}        (number|function)    Max number of lines for a
                                                  message
         {stages}            (string|function[])  Animation stages
-        {background_colour} (string)             For stages that change
+        {background_color} (string)             For stages that change
                                                  opacity this is treated as
                                                  the highlight behind the
                                                  window. Set this to either a
