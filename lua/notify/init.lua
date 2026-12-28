@@ -157,8 +157,17 @@ end
 ---@field width integer width of the buffer content including extmarks
 ---@field highlights table<string, string> Highlights used for the buffer contents
 
+--- Number of notifications currently displayed
+---@return integer
+function notify.active()
+  if not global_instance then
+    notify.setup()
+  end
+  return global_instance.active()
+end
+
 --- Number of notifications currently waiting to be displayed
----@return integer[]
+---@return integer
 function notify.pending()
   if not global_instance then
     notify.setup()

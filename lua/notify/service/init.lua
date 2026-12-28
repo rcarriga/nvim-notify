@@ -207,6 +207,14 @@ function NotificationService:dismiss(opts)
   end
 end
 
+function NotificationService:active()
+  local count = 0
+  for _ in pairs(self._animator.win_stages) do
+    count = count + 1
+  end
+  return count
+end
+
 function NotificationService:pending()
   return self._pending:length()
 end

@@ -231,6 +231,10 @@ return function(user_config, inherit, global_config)
     end
   end
 
+  function instance.active()
+    return service and service:active() or 0
+  end
+
   function instance.pending()
     return service and service:pending() or {}
   end
