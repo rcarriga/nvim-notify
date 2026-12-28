@@ -160,7 +160,7 @@ describe("treesitter highlights", function()
     local hl = NotifyBufHighlights({ level = "INFO" }, buf, config())
     hl:set_opacity(50)
 
-    local group = "@comment.lua" .. buf
+    local group = "@comment.lua" .. require("notify.service.buffer.group_id").of(buf)
     assert.is_truthy(hl.groups[group])
     assert.equals(0x808080, vim.api.nvim_get_hl(hl.namespace, { name = group }).fg)
 

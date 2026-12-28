@@ -263,11 +263,13 @@ describe("checking public interface", function()
       local buf = vim.api.nvim_win_get_buf(win)
 
       -- Verify dynamic highlights exist while notification is open
+      local group_id = require("notify.service.buffer.group_id")
+      local suffix = group_id.of(buf)
       local hl_names = {
-        "NotifyERRORTitle" .. buf,
-        "NotifyERRORBorder" .. buf,
-        "NotifyERRORBody" .. buf,
-        "NotifyERRORIcon" .. buf,
+        "NotifyERRORTitle" .. suffix,
+        "NotifyERRORBorder" .. suffix,
+        "NotifyERRORBody" .. suffix,
+        "NotifyERRORIcon" .. suffix,
       }
       for _, name in ipairs(hl_names) do
         local hl = vim.api.nvim_get_hl(0, { name = name, link = false })
