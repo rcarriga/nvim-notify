@@ -12,19 +12,17 @@ return function(bufnr, notif, highlights, config)
     and max_width - 3 - vim.fn.strdisplaywidth(left_icon) - vim.fn.strdisplaywidth(right_title)
   local left_title = base.fit_title(notif.title[1], notif, available)
 
-  local title_accum = vim.str_utfindex(left_icon, "utf-32")
-    + vim.str_utfindex(right_title, "utf-32")
-    + vim.str_utfindex(left_title, "utf-32")
+  local title_accum = vim.api.nvim_strwidth(left_icon)
+    + vim.api.nvim_strwidth(right_title)
+    + vim.api.nvim_strwidth(left_title)
 
   local left_buffer = string.rep(" ", math.max(0, max_message_width - title_accum))
 
   api.nvim_buf_set_lines(bufnr, 0, 1, false, { "", "" })
+  local virt_text = left_icon == "" and {} or { { " " }, { left_icon, highlights.icon } }
+  table.insert(virt_text, { left_title .. left_buffer, highlights.title })
   base.set_extmark(bufnr, 0, 0, {
-    virt_text = {
-      { " " },
-      { left_icon, highlights.icon },
-      { left_title .. left_buffer, highlights.title },
-    },
+    virt_text = virt_text,
     virt_text_win_col = 0,
     priority = 10,
   })
@@ -39,7 +37,7 @@ return function(bufnr, notif, highlights, config)
         string.rep(
           "━",
           math.max(
-            vim.str_utfindex(left_buffer, "utf-32") + title_accum + 2,
+            vim.api.nvim_strwidth(left_buffer) + title_accum + 2,
             config.minimum_width()
           )
         ),

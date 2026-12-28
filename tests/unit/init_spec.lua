@@ -11,7 +11,12 @@ describe("checking public interface", function()
   assert:add_formatter(vim.inspect)
 
   before_each(function()
-    notify.setup({ background_colour = "#000000" })
+    notify.setup({
+      background_colour = "#000000",
+      render = "default",
+      stages = "fade_in_slide_out",
+      timeout = 5000,
+    })
     notify.dismiss({ pending = true, silent = true })
   end)
 
@@ -29,6 +34,27 @@ describe("checking public interface", function()
     end)
 
     describe("rendering", function()
+      a.it("validates max width and prefix length", function()
+        local terminal_width = vim.o.columns
+        notify.setup({
+          background_colour = "#000000",
+          max_width = function()
+            return math.min(terminal_width, 50)
+          end,
+        })
+
+        local win = notify.async("test", "info").events.open()
+
+        assert.is.True(vim.api.nvim_win_get_width(win) <= terminal_width)
+
+        local notif = notify.notify("Test Notification", "info", {
+          title = "Long Title That Should Be Cut Off",
+        })
+
+        local prefix_title = notif.title and notif.title[1] or "Default Title"
+        assert.is.True(vim.fn.strdisplaywidth(prefix_title) <= terminal_width)
+      end)
+
       a.it("uses custom render in config", function()
         local called = false
         notify.setup({
@@ -80,10 +106,47 @@ describe("checking public interface", function()
           end
         end
       end)
+
+      a.it("resizes the window for a longer replacement", function()
+        notify.setup({ background_colour = "#000000", stages = "static" })
+        local orig = notify.async("hi", "info", { title = "t", timeout = false })
+        local win = orig.events.open()
+        local before = vim.api.nvim_win_get_width(win)
+        notify.async("a much longer message " .. string.rep("word ", 20), "info", {
+          title = "t",
+          replace = orig,
+          timeout = false,
+        })
+        assert.is.True(vim.api.nvim_win_get_width(win) > before)
+      end)
     end)
   end)
 
-  a.it("uses the confgured minimum width", function()
+  it("passes the notification record to on_open and on_close", function()
+    notify.setup({ background_colour = "#000000", stages = "static" })
+    local opened, closed
+    local orig = notify.notify("hello", "warn", {
+      title = "title",
+      timeout = 100,
+      on_open = function(_, record)
+        opened = record
+      end,
+      on_close = function(_, record)
+        closed = record
+      end,
+    })
+    vim.wait(1000, function()
+      return closed ~= nil
+    end)
+    assert.is_truthy(opened)
+    assert.is_truthy(closed)
+    assert.equals(orig.id, opened.id)
+    assert.equals("hello", opened.message[1])
+    assert.equals("WARN", opened.level)
+    assert.are.same(opened, closed)
+  end)
+
+  a.it("uses the configured minimum width", function()
     notify.setup({
       background_colour = "#000000",
       minimum_width = 20,
@@ -230,6 +293,59 @@ describe("checking public interface", function()
           "Expected highlight " .. name .. " to be cleared after notification closed"
         )
       end
+    end)
+  end)
+
+  describe("util", function()
+    local util = require("notify.util")
+
+    describe("max_line_width()", function()
+      it("returns the maximal width of a table of lines", function()
+        assert.equals(5, util.max_line_width({ "12", "12345", "123" }))
+      end)
+
+      it("returns 0 for nil input", function()
+        assert.equals(0, util.max_line_width())
+      end)
+    end)
+
+    describe("notification width", function()
+      a.it("handles multibyte characters correctly", function()
+        local instance = notify.instance({
+          background_colour = "#000000",
+          minimum_width = 1,
+          render = "minimal",
+        }, false)
+        local win = instance.async("\u{1D4AF}\u{212F}\u{1D4C8}\u{1D4C9}").events.open() -- "𝒯ℯ𝓈𝓉"
+        assert.equal(4, vim.api.nvim_win_get_width(win))
+      end)
+
+      a.it("handles combining character sequences correctly", function()
+        local instance = notify.instance({
+          background_colour = "#000000",
+          minimum_width = 1,
+          render = "minimal",
+        }, false)
+        local win = instance
+          .async(
+            "T\u{0336}\u{0311}\u{0349}"
+              .. "e\u{0336}\u{030E}\u{0332}"
+              .. "s\u{0334}\u{0301}\u{0329}"
+              .. "t\u{0337}\u{0301}\u{031C}" -- "T̶͉̑e̶̲̎ś̴̩t̷̜́"
+          ).events
+          .open()
+        assert.equal(4, vim.api.nvim_win_get_width(win))
+      end)
+
+      a.it("respects East Asian Width Class", function()
+        local instance = notify.instance({
+          background_colour = "#000000",
+          minimum_width = 1,
+          render = "minimal",
+        }, false)
+        local win = instance.async("\u{FF34}\u{FF45}\u{FF53}\u{FF54}").events.open() -- "Ｔｅｓｔ"
+        assert.equal(8, vim.api.nvim_win_get_width(win))
+      end)
     end)
   end)
 end)

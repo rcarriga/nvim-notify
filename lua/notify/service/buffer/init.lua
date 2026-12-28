@@ -89,11 +89,12 @@ function NotificationBuf:close(win)
   end
   self._state = BufState.CLOSED
   vim.schedule(function()
+    local record = self._notif:record()
     if self._notif.on_close then
-      self._notif.on_close(win)
+      self._notif.on_close(win, record)
     end
     if self._config.on_close() then
-      self._config.on_close()(win)
+      self._config.on_close()(win, record)
     end
     if self.highlights then
       self.highlights:clear()
@@ -132,7 +133,7 @@ function NotificationBuf:render()
   local lines = vim.api.nvim_buf_get_lines(buf, 0, -1, false)
   local width = self._config.minimum_width()
   for _, line in pairs(lines) do
-    width = math.max(width, vim.str_utfindex(line, "utf-32"))
+    width = math.max(width, vim.api.nvim_strwidth(line))
   end
 
   local success, extmarks = pcall(api.nvim_buf_get_extmarks, buf, ns, 0, #lines, { details = true })
@@ -149,7 +150,7 @@ function NotificationBuf:render()
     end
   end
   for _, text in pairs(virt_texts) do
-    width = math.max(width, vim.str_utfindex(text, "utf-32"))
+    width = math.max(width, vim.api.nvim_strwidth(text))
   end
 
   self._width = width

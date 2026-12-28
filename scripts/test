@@ -3,9 +3,9 @@
 
 target="${1:-tests/}"
 
-output=$(mktemp)
+output=$(mktemp "${TMPDIR:-/tmp}/nvim-notify-test.XXXXXX")
 # Keep test runs out of the real nvim-notify.log.
-XDG_STATE_HOME=$(mktemp -d)
+XDG_STATE_HOME=$(mktemp -d "${TMPDIR:-/tmp}/nvim-notify-state.XXXXXX")
 export XDG_STATE_HOME
 trap 'rm -rf "${output}" "${XDG_STATE_HOME}"' EXIT
 
@@ -13,7 +13,7 @@ nvim --headless --noplugin -u tests/init.vim -c "PlenaryBustedDirectory ${target
 nvim_status=${PIPESTATUS[0]}
 
 # Plenary finds specs the same way, and prints one summary for each.
-expected=$(find "${target}" -type f -name '*_spec.lua' | wc -l)
+expected=$(find "${target}" -type f -name '*_spec.lua' | wc -l | tr -d '[:space:]')
 
 read -r summaries failures < <(
   LC_ALL=C sed 's/\x1b\[[0-9;]*m//g' "${output}" | LC_ALL=C awk '
